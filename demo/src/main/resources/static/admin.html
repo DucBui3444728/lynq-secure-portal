@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Console - User Management</title>
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      body {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        margin: 0;
+        padding: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          "Helvetica Neue", Arial, sans-serif;
+        min-height: 100vh;
+      }
+
+      .admin-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 40px 20px;
+      }
+
+      /* Header */
+      .admin-header {
+        background: white;
+        border-radius: 20px;
+        padding: 30px 40px;
+        margin-bottom: 30px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .admin-header h1 {
+        margin: 0 0 8px 0;
+        font-size: 32px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        font-weight: 800;
+      }
+
+      .admin-header p {
+        margin: 0;
+        color: #6b7280;
+        font-size: 14px;
+      }
+
+      .btn-group {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+
+      /* Users Table Container */
+      #usersTableContainer {
+        background: white;
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+      }
+
+      /* Loading & Empty States */
+      #loadingState,
+      #emptyState {
+        background: white;
+        border-radius: 20px;
+        padding: 60px;
+        text-align: center;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+      }
+
+      /* Table */
+      .users-table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      .users-table th {
+        background: #f9fafb;
+        padding: 12px;
+        text-align: left;
+        font-size: 12px;
+        font-weight: 600;
+        color: #6b7280;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .users-table td {
+        padding: 16px 12px;
+        border-top: 1px solid #f3f4f6;
+      }
+
+      .users-table tbody tr {
+        transition: background 0.2s;
+      }
+
+      .users-table tbody tr:hover {
+        background: #f9fafb;
+      }
+
+      /* Badges */
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 12px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1;
+      }
+
+      .badge-admin {
+        background: #dbeafe;
+        color: #1e40af;
+      }
+
+      .badge-top-secret {
+        background: #fee2e2;
+        color: #991b1b;
+      }
+
+      .badge-secret {
+        background: #fef3c7;
+        color: #92400e;
+      }
+
+      .badge-unclassified {
+        background: #f3f4f6;
+        color: #374151;
+      }
+
+      .badge-active {
+        background: #d1fae5;
+        color: #065f46;
+      }
+
+      .badge-inactive {
+        background: #fee2e2;
+        color: #991b1b;
+      }
+
+      /* Buttons */
+      .btn {
+        padding: 12px 24px;
+        border: none;
+        border-radius: 12px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+      }
+
+      .btn-primary:active {
+        transform: translateY(0);
+      }
+
+      .btn-secondary {
+        background: white;
+        color: #667eea;
+        border: 2px solid #667eea;
+        padding: 10px 20px;
+        font-size: 14px;
+      }
+
+      .btn-secondary:hover {
+        background: #667eea;
+        color: white;
+        transform: translateY(-2px);
+      }
+
+      .btn-logout {
+        background: white;
+        color: #dc2626;
+        border: 2px solid #dc2626;
+        padding: 10px 20px;
+        font-size: 14px;
+      }
+
+      .btn-logout:hover {
+        background: #dc2626;
+        color: white;
+        transform: translateY(-2px);
+      }
+
+      .btn-icon {
+        padding: 8px 16px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 12px;
+        font-weight: 600;
+        transition: all 0.2s;
+      }
+
+      .btn-edit {
+        background: #dbeafe;
+        color: #1e40af;
+      }
+
+      .btn-edit:hover {
+        background: #bfdbfe;
+      }
+
+      .btn-delete {
+        background: #fee2e2;
+        color: #991b1b;
+      }
+
+      .btn-delete:hover {
+        background: #fecaca;
+      }
+
+      .action-buttons {
+        display: flex;
+        gap: 8px;
+      }
+
+      /* Modal */
+      .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        backdrop-filter: blur(5px);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .modal.active {
+        display: flex;
+      }
+
+      .modal-content {
+        background: white;
+        padding: 0;
+        border-radius: 24px;
+        max-width: 520px;
+        width: 90%;
+        max-height: 90vh;
+        overflow: hidden;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        position: relative;
+      }
+
+      .modal-header {
+        padding: 30px 30px 20px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        position: relative;
+      }
+
+      .modal-header h2 {
+        margin: 0;
+        font-size: 24px;
+        color: white;
+        font-weight: 700;
+      }
+
+      .close-modal {
+        background: rgba(255, 255, 255, 0.2);
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        font-size: 24px;
+        cursor: pointer;
+        color: white;
+        width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        transition: all 0.3s ease;
+        font-weight: 300;
+      }
+
+      .close-modal:hover {
+        background: rgba(255, 255, 255, 0.3);
+        border-color: white;
+      }
+
+      .modal-body {
+        padding: 30px;
+        max-height: calc(90vh - 200px);
+        overflow-y: auto;
+      }
+
+      /* Form */
+      .form-group {
+        margin-bottom: 24px;
+      }
+
+      .form-group label {
+        display: block;
+        margin-bottom: 10px;
+        font-size: 14px;
+        font-weight: 600;
+        color: #374151;
+      }
+
+      .form-group input,
+      .form-group select {
+        width: 100%;
+        padding: 14px 16px;
+        border: 2px solid #e5e7eb;
+        border-radius: 12px;
+        font-size: 14px;
+        transition: all 0.3s ease;
+        background: #f9fafb;
+      }
+
+      .form-group input:focus,
+      .form-group select:focus {
+        outline: none;
+        border-color: #667eea;
+        background: white;
+        box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+      }
+
+      .form-group input[readonly] {
+        background: #f3f4f6;
+        color: #9ca3af;
+        cursor: not-allowed;
+      }
+
+      .form-group select {
+        cursor: pointer;
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23667eea' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 16px center;
+        padding-right: 40px;
+      }
+
+      .modal-body form .btn-primary {
+        margin-top: 10px;
+        width: 100%;
+        padding: 16px;
+        font-size: 16px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+      }
+
+      /* Message */
+      .message {
+        margin: 0 0 20px 0;
+        padding: 16px 20px;
+        border-radius: 12px;
+        display: none;
+        font-weight: 500;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      }
+
+      .message.success {
+        background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+        color: #065f46;
+        border-left: 5px solid #10b981;
+      }
+
+      .message.error {
+        background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+        color: #991b1b;
+        border-left: 5px solid #ef4444;
+      }
+
+      .message.info {
+        background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+        color: #1e40af;
+        border-left: 5px solid #3b82f6;
+      }
+
+      /* Responsive */
+      @media (max-width: 768px) {
+        .admin-header {
+          flex-direction: column;
+          gap: 20px;
+          padding: 20px;
+        }
+
+        .admin-header h1 {
+          font-size: 24px;
+        }
+
+        .btn-group {
+          flex-wrap: wrap;
+          justify-content: center;
+        }
+
+        .modal-content {
+          width: 95%;
+          max-height: 85vh;
+        }
+
+        .modal-body {
+          padding: 20px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="admin-container">
+      <div class="admin-header">
+        <div>
+          <h1>User Management</h1>
+          <p style="color: #6b7280; margin-top: 5px" id="userInfo"></p>
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-primary" onclick="openAddUserModal()">
+            Add User
+          </button>
+          <button
+            class="btn btn-secondary"
+            onclick="window.location.href='dashboard.html'"
+          >
+            Dashboard
+          </button>
+          <button class="btn btn-logout" onclick="logout()">Logout</button>
+        </div>
+      </div>
+
+      <div id="message" class="message"></div>
+
+      <div id="loadingState" class="loading">Loading users...</div>
+
+      <div id="usersTableContainer" style="display: none">
+        <table class="users-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Username</th>
+              <th>Email</th>
+              <th>Group/Role</th>
+              <th>Status</th>
+              <th>Created</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="usersTableBody"></tbody>
+        </table>
+      </div>
+
+      <div id="emptyState" class="empty-state" style="display: none">
+        <p>No users found</p>
+      </div>
+    </div>
+
+    <!-- Add User Modal -->
+    <div id="addUserModal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>Add New User</h2>
+          <button class="close-modal" onclick="closeAddUserModal()">×</button>
+        </div>
+        <div class="modal-body">
+          <form id="addUserForm">
+            <div class="form-group">
+              <label for="newUsername">Username</label>
+              <input
+                type="text"
+                id="newUsername"
+                required
+                placeholder="Enter username"
+              />
+            </div>
+            <div class="form-group">
+              <label for="newEmail">Email</label>
+              <input
+                type="email"
+                id="newEmail"
+                required
+                placeholder="Enter email"
+              />
+            </div>
+            <div class="form-group">
+              <label for="newUserGroup">User Group</label>
+              <select id="newUserGroup" required>
+                <option value="ADMIN">ADMIN</option>
+                <option value="TOP_SECRET">TOP_SECRET</option>
+                <option value="SECRET">SECRET</option>
+                <option value="UNCLASSIFIED">UNCLASSIFIED</option>
+              </select>
+            </div>
+            <p style="color: #6b7280; font-size: 13px; margin: -10px 0 20px 0">
+              ℹ️ Default password will be: <strong>password123</strong>
+            </p>
+            <button type="submit" class="btn btn-primary" style="width: 100%">
+              Create User
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Edit User Modal -->
+    <div id="editUserModal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>Edit User Role</h2>
+          <button class="close-modal" onclick="closeEditUserModal()">×</button>
+        </div>
+        <div class="modal-body">
+          <form id="editUserForm">
+            <input type="hidden" id="editUserId" />
+
+            <div
+              style="
+                background: #f9fafb;
+                padding: 15px;
+                border-radius: 10px;
+                margin-bottom: 20px;
+              "
+            >
+              <p
+                style="
+                  margin: 0 0 5px 0;
+                  color: #6b7280;
+                  font-size: 12px;
+                  font-weight: 600;
+                "
+              >
+                USERNAME
+              </p>
+              <p
+                id="editUsername"
+                style="
+                  margin: 0;
+                  color: #1f2937;
+                  font-size: 16px;
+                  font-weight: 600;
+                "
+              ></p>
+            </div>
+
+            <div class="form-group">
+              <label for="editUserGroup">User Group / Role</label>
+              <select id="editUserGroup" required>
+                <option value="ADMIN">ADMIN</option>
+                <option value="TOP_SECRET">TOP_SECRET</option>
+                <option value="SECRET">SECRET</option>
+                <option value="UNCLASSIFIED">UNCLASSIFIED</option>
+              </select>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%">
+              Update Role
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <script src="auth.js"></script>
+    <script>
+      let currentUsers = [];
+
+      // Check if user is admin
+      async function checkAdminAccess() {
+        const profile = await getUserProfile();
+        if (!profile) {
+          return false;
+        }
+
+        document.getElementById(
+          "userInfo"
+        ).textContent = `Logged in as: ${profile.username} (${profile.role})`;
+
+        if (profile.role !== "ADMIN") {
+          showMessage("Access denied. Admin role required.", "error");
+          setTimeout(() => {
+            window.location.href = "dashboard.html";
+          }, 2000);
+          return false;
+        }
+
+        return true;
+      }
+
+      // Load all users
+      async function loadUsers() {
+        const token = getAccessToken();
+        if (!token) {
+          window.location.href = "index.html";
+          return;
+        }
+
+        try {
+          const response = await fetch(`${API_BASE_URL}/admin/users`, {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          });
+
+          if (response.ok) {
+            currentUsers = await response.json();
+            displayUsers(currentUsers);
+          } else if (response.status === 403) {
+            showMessage("Access denied. Admin role required.", "error");
+            setTimeout(() => {
+              window.location.href = "dashboard.html";
+            }, 2000);
+          } else {
+            throw new Error("Failed to load users");
+          }
+        } catch (error) {
+          console.error("Load users error:", error);
+          showMessage("Failed to load users", "error");
+        } finally {
+          document.getElementById("loadingState").style.display = "none";
+        }
+      }
+
+      // Display users in table
+      function displayUsers(users) {
+        const tbody = document.getElementById("usersTableBody");
+        const container = document.getElementById("usersTableContainer");
+        const emptyState = document.getElementById("emptyState");
+
+        if (users.length === 0) {
+          container.style.display = "none";
+          emptyState.style.display = "block";
+          return;
+        }
+
+        container.style.display = "block";
+        emptyState.style.display = "none";
+
+        tbody.innerHTML = users
+          .map(
+            (user) => `
+          <tr>
+            <td>${user.id}</td>
+            <td><strong>${user.username}</strong></td>
+            <td>${user.email}</td>
+            <td><span class="badge badge-${user.userGroup
+              .toLowerCase()
+              .replace("_", "-")}">${user.userGroup}</span></td>
+            <td><span class="badge ${
+              user.active ? "badge-active" : "badge-inactive"
+            }">${user.active ? "Active" : "Inactive"}</span></td>
+            <td>${new Date(user.createdAt).toLocaleDateString()}</td>
+            <td>
+              <div class="action-buttons">
+                <button class="btn-icon btn-edit" onclick="openEditUserModal(${
+                  user.id
+                })">Edit</button>
+                <button class="btn-icon btn-delete" onclick="confirmDeleteUser(${
+                  user.id
+                }, '${user.username}')">Delete</button>
+              </div>
+            </td>
+          </tr>
+        `
+          )
+          .join("");
+      }
+
+      // Add user modal
+      function openAddUserModal() {
+        document.getElementById("addUserModal").classList.add("active");
+      }
+
+      function closeAddUserModal() {
+        document.getElementById("addUserModal").classList.remove("active");
+        document.getElementById("addUserForm").reset();
+      }
+
+      // Edit user modal
+      function openEditUserModal(userId) {
+        const user = currentUsers.find((u) => u.id === userId);
+        if (!user) return;
+
+        document.getElementById("editUserId").value = user.id;
+        document.getElementById("editUsername").textContent = user.username;
+        document.getElementById("editUserGroup").value = user.userGroup;
+
+        document.getElementById("editUserModal").classList.add("active");
+      }
+
+      function closeEditUserModal() {
+        document.getElementById("editUserModal").classList.remove("active");
+      }
+
+      // Add user
+      document
+        .getElementById("addUserForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+
+          const token = getAccessToken();
+          const username = document.getElementById("newUsername").value;
+          const email = document.getElementById("newEmail").value;
+          const userGroup = document.getElementById("newUserGroup").value;
+
+          try {
+            const response = await fetch(`${API_BASE_URL}/admin/users`, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`,
+              },
+              body: JSON.stringify({ username, email, userGroup }),
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+              showMessage(
+                "User created successfully with password: password123",
+                "success"
+              );
+              closeAddUserModal();
+              loadUsers();
+            } else {
+              showMessage(data.message || "Failed to create user", "error");
+            }
+          } catch (error) {
+            console.error("Add user error:", error);
+            showMessage("An error occurred", "error");
+          }
+        });
+
+      // Edit user
+      document
+        .getElementById("editUserForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+
+          const token = getAccessToken();
+          const userId = document.getElementById("editUserId").value;
+          const userGroup = document.getElementById("editUserGroup").value;
+
+          try {
+            const response = await fetch(
+              `${API_BASE_URL}/admin/users/${userId}`,
+              {
+                method: "PUT",
+                headers: {
+                  "Content-Type": "application/json",
+                  Authorization: `Bearer ${token}`,
+                },
+                body: JSON.stringify({ userGroup }),
+              }
+            );
+
+            const data = await response.json();
+
+            if (response.ok) {
+              showMessage("User updated successfully!", "success");
+              closeEditUserModal();
+              loadUsers();
+            } else {
+              showMessage(data.message || "Failed to update user", "error");
+            }
+          } catch (error) {
+            console.error("Edit user error:", error);
+            showMessage("An error occurred", "error");
+          }
+        });
+
+      // Delete user
+      function confirmDeleteUser(userId, username) {
+        if (confirm(`Are you sure you want to delete user "${username}"?`)) {
+          deleteUser(userId);
+        }
+      }
+
+      async function deleteUser(userId) {
+        const token = getAccessToken();
+
+        try {
+          const response = await fetch(
+            `${API_BASE_URL}/admin/users/${userId}`,
+            {
+              method: "DELETE",
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+            }
+          );
+
+          const data = await response.json();
+
+          if (response.ok) {
+            showMessage("User deleted successfully!", "success");
+            loadUsers();
+          } else {
+            showMessage(data.message || "Failed to delete user", "error");
+          }
+        } catch (error) {
+          console.error("Delete user error:", error);
+          showMessage("An error occurred", "error");
+        }
+      }
+
+      // Close modal when clicking outside
+      window.onclick = function (event) {
+        const addModal = document.getElementById("addUserModal");
+        const editModal = document.getElementById("editUserModal");
+
+        if (event.target === addModal) {
+          closeAddUserModal();
+        }
+        if (event.target === editModal) {
+          closeEditUserModal();
+        }
+      };
+
+      // Initialize
+      (async function init() {
+        if (!(await protectPage())) return;
+        if (!(await checkAdminAccess())) return;
+        await loadUsers();
+      })();
+    </script>
+  </body>
+</html>

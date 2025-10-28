@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard - Demo App</title>
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      .resources-section {
+        margin-top: 30px;
+      }
+
+      .resource-card {
+        background: white;
+        border-radius: 12px;
+        padding: 25px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      }
+
+      .resource-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #e5e7eb;
+      }
+
+      .resource-title {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .resource-title h3 {
+        margin: 0;
+        color: #1f2937;
+        font-size: 20px;
+      }
+
+      .security-level {
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+      }
+
+      .security-level.top-secret {
+        background: #fee2e2;
+        color: #991b1b;
+        border: 2px solid #991b1b;
+      }
+
+      .security-level.secret {
+        background: #fef3c7;
+        color: #92400e;
+        border: 2px solid #92400e;
+      }
+
+      .security-level.unclassified {
+        background: #f3f4f6;
+        color: #6b7280;
+        border: 2px solid #6b7280;
+      }
+
+      .refresh-btn {
+        padding: 8px 16px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+
+      .refresh-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+      }
+
+      .data-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+      }
+
+      .data-table th {
+        background: #f9fafb;
+        padding: 12px;
+        text-align: left;
+        font-weight: 600;
+        color: #374151;
+        border-bottom: 2px solid #e5e7eb;
+        font-size: 13px;
+      }
+
+      .data-table td {
+        padding: 12px;
+        border-bottom: 1px solid #e5e7eb;
+        color: #6b7280;
+        font-size: 14px;
+      }
+
+      .data-table tr:hover {
+        background: #f9fafb;
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 40px 20px;
+        color: #9ca3af;
+      }
+
+      .empty-state-icon {
+        font-size: 48px;
+        margin-bottom: 10px;
+      }
+
+      .error-state {
+        text-align: center;
+        padding: 20px;
+        background: #fee2e2;
+        border-radius: 8px;
+        color: #991b1b;
+        font-weight: 500;
+      }
+
+      .loading-state {
+        text-align: center;
+        padding: 20px;
+        color: #6b7280;
+      }
+
+      .access-denied {
+        background: #fee2e2;
+        padding: 15px;
+        border-radius: 8px;
+        color: #991b1b;
+        font-weight: 500;
+        text-align: center;
+      }
+
+      /* Modal Styles */
+      .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+      }
+
+      .modal-content {
+        background-color: white;
+        margin: 10% auto;
+        padding: 30px;
+        border-radius: 12px;
+        width: 90%;
+        max-width: 500px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+      }
+
+      .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #e5e7eb;
+      }
+
+      .modal-header h2 {
+        margin: 0;
+        color: #1f2937;
+      }
+
+      .close {
+        color: #9ca3af;
+        font-size: 28px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: color 0.2s;
+      }
+
+      .close:hover {
+        color: #374151;
+      }
+
+      .form-group {
+        margin-bottom: 15px;
+      }
+
+      .form-group label {
+        display: block;
+        margin-bottom: 5px;
+        color: #374151;
+        font-weight: 600;
+        font-size: 14px;
+      }
+
+      .form-group input,
+      .form-group textarea {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #d1d5db;
+        border-radius: 6px;
+        font-size: 14px;
+        box-sizing: border-box;
+      }
+
+      .form-group textarea {
+        resize: vertical;
+        min-height: 80px;
+      }
+
+      .btn-group {
+        display: flex;
+        gap: 10px;
+        margin-top: 10px;
+      }
+
+      .add-btn {
+        padding: 8px 16px;
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+
+      .add-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+      }
+
+      .add-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container" style="max-width: 800px">
+      <div class="dashboard-container">
+        <div class="dashboard-header">
+          <h1>Dashboard</h1>
+          <div style="display: flex; gap: 10px">
+            <button
+              id="adminButton"
+              onclick="window.location.href='admin.html'"
+              class="btn btn-primary"
+              style="width: auto; padding: 10px 24px; display: none"
+            >
+              Admin Console
+            </button>
+            <button
+              onclick="logout()"
+              class="btn btn-logout"
+              style="width: auto; padding: 10px 24px"
+            >
+              Logout
+            </button>
+          </div>
+        </div>
+
+        <div class="user-info">
+          <h2>Account Information</h2>
+          <div class="info-row">
+            <div class="info-label">ID:</div>
+            <div class="info-value" id="userId">Loading...</div>
+          </div>
+          <div class="info-row">
+            <div class="info-label">Username:</div>
+            <div class="info-value" id="username">Loading...</div>
+          </div>
+          <div class="info-row">
+            <div class="info-label">Email:</div>
+            <div class="info-value" id="email">Loading...</div>
+          </div>
+          <div class="info-row">
+            <div class="info-label">Role:</div>
+            <div class="info-value" id="role">Loading...</div>
+          </div>
+          <div class="info-row">
+            <div class="info-label">Status:</div>
+            <div class="info-value" id="enabled">Loading...</div>
+          </div>
+          <div class="info-row">
+            <div class="info-label">Email Verified:</div>
+            <div class="info-value" id="emailVerified">Loading...</div>
+          </div>
+        </div>
+
+        <div id="message" class="message"></div>
+
+        <!-- Resources Section -->
+        <div class="resources-section">
+          <!-- Finance Resources -->
+          <div class="resource-card">
+            <div class="resource-header">
+              <div class="resource-title">
+                <h3>💰 Finance - Expenses</h3>
+                <span class="security-level top-secret">TOP_SECRET</span>
+              </div>
+              <div class="btn-group">
+                <button class="refresh-btn" onclick="loadFinances()">
+                  🔄 Refresh
+                </button>
+                <button
+                  class="add-btn"
+                  id="addFinanceBtn"
+                  onclick="openAddFinanceModal()"
+                  style="display: none"
+                >
+                  ➕ Add Expense
+                </button>
+              </div>
+            </div>
+            <div id="finances-content">
+              <div class="loading-state">Loading...</div>
+            </div>
+          </div>
+
+          <!-- Timesheet Resources -->
+          <div class="resource-card">
+            <div class="resource-header">
+              <div class="resource-title">
+                <h3>⏰ Timesheet Entries</h3>
+                <span class="security-level top-secret">TOP_SECRET</span>
+              </div>
+              <div class="btn-group">
+                <button class="refresh-btn" onclick="loadTimesheets()">
+                  🔄 Refresh
+                </button>
+                <button
+                  class="add-btn"
+                  id="addTimesheetBtn"
+                  onclick="openAddTimesheetModal()"
+                  style="display: none"
+                >
+                  ➕ Add Timesheet
+                </button>
+              </div>
+            </div>
+            <div id="timesheets-content">
+              <div class="loading-state">Loading...</div>
+            </div>
+          </div>
+
+          <!-- Meeting Resources -->
+          <div class="resource-card">
+            <div class="resource-header">
+              <div class="resource-title">
+                <h3>📝 Meeting Minutes</h3>
+                <span class="security-level secret">SECRET</span>
+              </div>
+              <div class="btn-group">
+                <button class="refresh-btn" onclick="loadMeetings()">
+                  🔄 Refresh
+                </button>
+                <button
+                  class="add-btn"
+                  id="addMeetingBtn"
+                  onclick="openAddMeetingModal()"
+                  style="display: none"
+                >
+                  ➕ Add Meeting
+                </button>
+              </div>
+            </div>
+            <div id="meetings-content">
+              <div class="loading-state">Loading...</div>
+            </div>
+          </div>
+
+          <!-- Roster Resources -->
+          <div class="resource-card">
+            <div class="resource-header">
+              <div class="resource-title">
+                <h3>👥 Roster Shifts</h3>
+                <span class="security-level unclassified">UNCLASSIFIED</span>
+              </div>
+              <div class="btn-group">
+                <button class="refresh-btn" onclick="loadRoster()">
+                  🔄 Refresh
+                </button>
+                <button
+                  class="add-btn"
+                  id="addRosterBtn"
+                  onclick="openAddRosterModal()"
+                  style="display: none"
+                >
+                  ➕ Add Shift
+                </button>
+              </div>
+            </div>
+            <div id="roster-content">
+              <div class="loading-state">Loading...</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Modals -->
+        <!-- Finance Modal -->
+        <div id="financeModal" class="modal">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h2>Add Expense</h2>
+              <span class="close" onclick="closeModal('financeModal')"
+                >&times;</span
+              >
+            </div>
+            <form id="financeForm" onsubmit="submitFinance(event)">
+              <div class="form-group">
+                <label>Amount ($) *</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0.01"
+                  name="amount"
+                  required
+                />
+              </div>
+              <div class="form-group">
+                <label>Memo *</label>
+                <textarea name="memo" required></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary" style="width: 100%">
+                Submit
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Timesheet Modal -->
+        <div id="timesheetModal" class="modal">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h2>Submit Timesheet</h2>
+              <span class="close" onclick="closeModal('timesheetModal')"
+                >&times;</span
+              >
+            </div>
+            <form id="timesheetForm" onsubmit="submitTimesheet(event)">
+              <div class="form-group">
+                <label>Hours *</label>
+                <input type="number" min="1" max="24" name="hours" required />
+              </div>
+              <div class="form-group">
+                <label>Note *</label>
+                <textarea name="note" required></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary" style="width: 100%">
+                Submit
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Meeting Modal -->
+        <div id="meetingModal" class="modal">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h2>Add Meeting Minutes</h2>
+              <span class="close" onclick="closeModal('meetingModal')"
+                >&times;</span
+              >
+            </div>
+            <form id="meetingForm" onsubmit="submitMeeting(event)">
+              <div class="form-group">
+                <label>Meeting Text *</label>
+                <textarea
+                  name="text"
+                  required
+                  style="min-height: 120px"
+                ></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary" style="width: 100%">
+                Submit
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Roster Modal -->
+        <div id="rosterModal" class="modal">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h2>Add Roster Shift</h2>
+              <span class="close" onclick="closeModal('rosterModal')"
+                >&times;</span
+              >
+            </div>
+            <form id="rosterForm" onsubmit="submitRoster(event)">
+              <div class="form-group">
+                <label>Shift *</label>
+                <input
+                  type="text"
+                  name="shift"
+                  placeholder="e.g., Monday 9AM-5PM"
+                  required
+                />
+              </div>
+              <button type="submit" class="btn btn-primary" style="width: 100%">
+                Submit
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="auth.js"></script>
+    <script>
+      const API_BASE = "http://localhost:8080";
+
+      // Biba Integrity Levels
+      const IntegrityLevel = {
+        UNCLASSIFIED: 0,
+        SECRET: 1,
+        TOP_SECRET: 2,
+      };
+
+      // Map UserGroup to IntegrityLevel
+      function getUserIntegrityLevel(role) {
+        if (role === "ADMIN" || role === "TOP_SECRET") {
+          return IntegrityLevel.TOP_SECRET;
+        } else if (role === "SECRET") {
+          return IntegrityLevel.SECRET;
+        } else {
+          return IntegrityLevel.UNCLASSIFIED;
+        }
+      }
+
+      // Check if user can write to object (No Write Up rule)
+      function canWrite(userLevel, objectLevel) {
+        return userLevel >= objectLevel;
+      }
+
+      // Show/hide Add buttons based on Biba rules
+      function updateAddButtonVisibility(userRole) {
+        const userLevel = getUserIntegrityLevel(userRole);
+
+        // Finance (TOP_SECRET) - only TOP_SECRET and ADMIN can write
+        if (canWrite(userLevel, IntegrityLevel.TOP_SECRET)) {
+          document.getElementById("addFinanceBtn").style.display = "block";
+        }
+
+        // Timesheet (TOP_SECRET) - only TOP_SECRET and ADMIN can write
+        if (canWrite(userLevel, IntegrityLevel.TOP_SECRET)) {
+          document.getElementById("addTimesheetBtn").style.display = "block";
+        }
+
+        // Meeting (SECRET) - SECRET, TOP_SECRET, and ADMIN can write
+        if (canWrite(userLevel, IntegrityLevel.SECRET)) {
+          document.getElementById("addMeetingBtn").style.display = "block";
+        }
+
+        // Roster (UNCLASSIFIED) - everyone can write
+        if (canWrite(userLevel, IntegrityLevel.UNCLASSIFIED)) {
+          document.getElementById("addRosterBtn").style.display = "block";
+        }
+      }
+
+      // Modal functions
+      function openAddFinanceModal() {
+        document.getElementById("financeModal").style.display = "block";
+      }
+
+      function openAddTimesheetModal() {
+        document.getElementById("timesheetModal").style.display = "block";
+      }
+
+      function openAddMeetingModal() {
+        document.getElementById("meetingModal").style.display = "block";
+      }
+
+      function openAddRosterModal() {
+        document.getElementById("rosterModal").style.display = "block";
+      }
+
+      function closeModal(modalId) {
+        document.getElementById(modalId).style.display = "none";
+      }
+
+      // Close modal when clicking outside
+      window.onclick = function (event) {
+        if (event.target.classList.contains("modal")) {
+          event.target.style.display = "none";
+        }
+      };
+
+      // Submit Finance
+      async function submitFinance(event) {
+        event.preventDefault();
+        const form = event.target;
+        const submitBtn = form.querySelector('button[type="submit"]');
+
+        try {
+          submitBtn.disabled = true;
+          submitBtn.textContent = "Submitting...";
+
+          const formData = new FormData(form);
+          const data = {
+            amount: parseFloat(formData.get("amount")),
+            memo: formData.get("memo"),
+          };
+
+          const token = getAccessToken();
+          const response = await fetch(`${API_BASE}/api/finances/add_expense`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify(data),
+          });
+
+          if (response.status === 403) {
+            alert("Access Denied - Biba violation (No Write Up)");
+            return;
+          }
+
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+
+          alert("Expense added successfully!");
+          closeModal("financeModal");
+          form.reset();
+          loadFinances();
+        } catch (error) {
+          alert(`Error: ${error.message}`);
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Submit";
+        }
+      }
+
+      // Submit Timesheet
+      async function submitTimesheet(event) {
+        event.preventDefault();
+        const form = event.target;
+        const submitBtn = form.querySelector('button[type="submit"]');
+
+        try {
+          submitBtn.disabled = true;
+          submitBtn.textContent = "Submitting...";
+
+          const formData = new FormData(form);
+          const data = {
+            hours: parseInt(formData.get("hours")),
+            note: formData.get("note"),
+          };
+
+          const token = getAccessToken();
+          const response = await fetch(
+            `${API_BASE}/api/timesheet/submit_timesheet`,
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`,
+              },
+              body: JSON.stringify(data),
+            }
+          );
+
+          if (response.status === 403) {
+            alert("Access Denied - Biba violation (No Write Up)");
+            return;
+          }
+
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+
+          alert("Timesheet submitted successfully!");
+          closeModal("timesheetModal");
+          form.reset();
+          loadTimesheets();
+        } catch (error) {
+          alert(`Error: ${error.message}`);
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Submit";
+        }
+      }
+
+      // Submit Meeting
+      async function submitMeeting(event) {
+        event.preventDefault();
+        const form = event.target;
+        const submitBtn = form.querySelector('button[type="submit"]');
+
+        try {
+          submitBtn.disabled = true;
+          submitBtn.textContent = "Submitting...";
+
+          const formData = new FormData(form);
+          const data = {
+            text: formData.get("text"),
+          };
+
+          const token = getAccessToken();
+          const response = await fetch(
+            `${API_BASE}/api/meetings/add_meeting_minutes`,
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`,
+              },
+              body: JSON.stringify(data),
+            }
+          );
+
+          if (response.status === 403) {
+            alert("Access Denied - Biba violation (No Write Up)");
+            return;
+          }
+
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+
+          alert("Meeting minutes added successfully!");
+          closeModal("meetingModal");
+          form.reset();
+          loadMeetings();
+        } catch (error) {
+          alert(`Error: ${error.message}`);
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Submit";
+        }
+      }
+
+      // Submit Roster
+      async function submitRoster(event) {
+        event.preventDefault();
+        const form = event.target;
+        const submitBtn = form.querySelector('button[type="submit"]');
+
+        try {
+          submitBtn.disabled = true;
+          submitBtn.textContent = "Submitting...";
+
+          const formData = new FormData(form);
+          const data = {
+            shift: formData.get("shift"),
+          };
+
+          const token = getAccessToken();
+          const response = await fetch(`${API_BASE}/api/roster/roster_shift`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify(data),
+          });
+
+          if (response.status === 403) {
+            alert("Access Denied - Biba violation (No Write Up)");
+            return;
+          }
+
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+
+          alert("Roster shift added successfully!");
+          closeModal("rosterModal");
+          form.reset();
+          loadRoster();
+        } catch (error) {
+          alert(`Error: ${error.message}`);
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Submit";
+        }
+      }
+
+      // Load Finance Data
+      async function loadFinances() {
+        const contentDiv = document.getElementById("finances-content");
+        contentDiv.innerHTML = '<div class="loading-state">⏳ Loading...</div>';
+
+        try {
+          const token = getAccessToken();
+          console.log("Using token:", token);
+          const response = await fetch(
+            `${API_BASE}/api/finances/audit_expenses`,
+            {
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+            }
+          );
+
+          if (response.status === 403) {
+            contentDiv.innerHTML =
+              '<div class="access-denied">🚫 Access Denied - Biba violation (No Read Down)</div>';
+            return;
+          }
+
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+
+          const data = await response.json();
+
+          if (!data || data.length === 0) {
+            contentDiv.innerHTML = `
+              <div class="empty-state">
+                <div class="empty-state-icon">📭</div>
+                <div>No expense records found</div>
+              </div>
+            `;
+            return;
+          }
+
+          let tableHTML = `
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>By</th>
+                  <th>Amount</th>
+                  <th>Memo</th>
+                  <th>Created At</th>
+                </tr>
+              </thead>
+              <tbody>
+          `;
+
+          data.forEach((item) => {
+            tableHTML += `
+              <tr>
+                <td>${item.id || "N/A"}</td>
+                <td>${item.by || "N/A"}</td>
+                <td>$${item.amount ? item.amount.toFixed(2) : "0.00"}</td>
+                <td>${item.memo || "N/A"}</td>
+                <td>${
+                  item.createdAt
+                    ? new Date(item.createdAt).toLocaleString()
+                    : "N/A"
+                }</td>
+              </tr>
+            `;
+          });
+
+          tableHTML += "</tbody></table>";
+          contentDiv.innerHTML = tableHTML;
+        } catch (error) {
+          contentDiv.innerHTML = `<div class="error-state">❌ Error: ${error.message}</div>`;
+        }
+      }
+
+      // Load Timesheet Data
+      async function loadTimesheets() {
+        const contentDiv = document.getElementById("timesheets-content");
+        contentDiv.innerHTML = '<div class="loading-state">⏳ Loading...</div>';
+
+        try {
+          const token = getAccessToken();
+          const response = await fetch(
+            `${API_BASE}/api/timesheet/audit_timesheets`,
+            {
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+            }
+          );
+
+          if (response.status === 403) {
+            contentDiv.innerHTML =
+              '<div class="access-denied">🚫 Access Denied - Biba violation (No Read Down)</div>';
+            return;
+          }
+
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+
+          const data = await response.json();
+
+          if (!data || data.length === 0) {
+            contentDiv.innerHTML = `
+              <div class="empty-state">
+                <div class="empty-state-icon">📭</div>
+                <div>No timesheet entries found</div>
+              </div>
+            `;
+            return;
+          }
+
+          let tableHTML = `
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>By</th>
+                  <th>Hours</th>
+                  <th>Note</th>
+                  <th>Created At</th>
+                </tr>
+              </thead>
+              <tbody>
+          `;
+
+          data.forEach((item) => {
+            tableHTML += `
+              <tr>
+                <td>${item.id || "N/A"}</td>
+                <td>${item.by || "N/A"}</td>
+                <td>${item.hours || 0} hrs</td>
+                <td>${item.note || "N/A"}</td>
+                <td>${
+                  item.createdAt
+                    ? new Date(item.createdAt).toLocaleString()
+                    : "N/A"
+                }</td>
+              </tr>
+            `;
+          });
+
+          tableHTML += "</tbody></table>";
+          contentDiv.innerHTML = tableHTML;
+        } catch (error) {
+          contentDiv.innerHTML = `<div class="error-state">❌ Error: ${error.message}</div>`;
+        }
+      }
+
+      // Load Meeting Data
+      async function loadMeetings() {
+        const contentDiv = document.getElementById("meetings-content");
+        contentDiv.innerHTML = '<div class="loading-state">⏳ Loading...</div>';
+
+        try {
+          const token = getAccessToken();
+          const response = await fetch(
+            `${API_BASE}/api/meetings/view_meeting_minutes`,
+            {
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+            }
+          );
+
+          if (response.status === 403) {
+            contentDiv.innerHTML =
+              '<div class="access-denied">🚫 Access Denied - Biba violation (No Read Down)</div>';
+            return;
+          }
+
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+
+          const data = await response.json();
+
+          if (!data || data.length === 0) {
+            contentDiv.innerHTML = `
+              <div class="empty-state">
+                <div class="empty-state-icon">📭</div>
+                <div>No meeting minutes found</div>
+              </div>
+            `;
+            return;
+          }
+
+          let tableHTML = `
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>By</th>
+                  <th>Text</th>
+                  <th>Created At</th>
+                </tr>
+              </thead>
+              <tbody>
+          `;
+
+          data.forEach((item) => {
+            tableHTML += `
+              <tr>
+                <td>${item.id || "N/A"}</td>
+                <td>${item.by || "N/A"}</td>
+                <td>${item.text || "N/A"}</td>
+                <td>${
+                  item.createdAt
+                    ? new Date(item.createdAt).toLocaleString()
+                    : "N/A"
+                }</td>
+              </tr>
+            `;
+          });
+
+          tableHTML += "</tbody></table>";
+          contentDiv.innerHTML = tableHTML;
+        } catch (error) {
+          contentDiv.innerHTML = `<div class="error-state">❌ Error: ${error.message}</div>`;
+        }
+      }
+
+      // Load Roster Data
+      async function loadRoster() {
+        const contentDiv = document.getElementById("roster-content");
+        contentDiv.innerHTML = '<div class="loading-state">⏳ Loading...</div>';
+
+        try {
+          const token = getAccessToken();
+          const response = await fetch(`${API_BASE}/api/roster/view_roster`, {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          });
+
+          if (response.status === 403) {
+            contentDiv.innerHTML =
+              '<div class="access-denied">🚫 Access Denied - Biba violation (No Read Down)</div>';
+            return;
+          }
+
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+
+          const data = await response.json();
+
+          if (!data || data.length === 0) {
+            contentDiv.innerHTML = `
+              <div class="empty-state">
+                <div class="empty-state-icon">📭</div>
+                <div>No roster shifts found</div>
+              </div>
+            `;
+            return;
+          }
+
+          let tableHTML = `
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>By</th>
+                  <th>Shift</th>
+                  <th>Created At</th>
+                </tr>
+              </thead>
+              <tbody>
+          `;
+
+          data.forEach((item) => {
+            tableHTML += `
+              <tr>
+                <td>${item.id || "N/A"}</td>
+                <td>${item.by || "N/A"}</td>
+                <td>${item.shift || "N/A"}</td>
+                <td>${
+                  item.createdAt
+                    ? new Date(item.createdAt).toLocaleString()
+                    : "N/A"
+                }</td>
+              </tr>
+            `;
+          });
+
+          tableHTML += "</tbody></table>";
+          contentDiv.innerHTML = tableHTML;
+        } catch (error) {
+          contentDiv.innerHTML = `<div class="error-state">❌ Error: ${error.message}</div>`;
+        }
+      }
+
+      // Load user profile on page load
+      window.addEventListener("DOMContentLoaded", async () => {
+        // Protect this page first
+        await protectPage();
+
+        // Then load user profile
+        const profile = await getUserProfile();
+        console.log("User Profile:", profile);
+
+        if (profile) {
+          document.getElementById("userId").textContent = profile.id || "N/A";
+          document.getElementById("username").textContent =
+            profile.username || "N/A";
+          document.getElementById("email").textContent = profile.email || "N/A";
+          document.getElementById("role").textContent = profile.role || "USER";
+          document.getElementById("enabled").textContent = profile.enabled
+            ? "Active"
+            : "Inactive";
+          document.getElementById("emailVerified").textContent =
+            profile.emailVerified ? "Verified" : "Not Verified";
+
+          // Show admin button if user is ADMIN
+          if (profile.role === "ADMIN") {
+            document.getElementById("adminButton").style.display = "block";
+          }
+
+          // Update Add button visibility based on Biba rules
+          updateAddButtonVisibility(profile.role || "USER");
+
+          // Show verification message if email not verified
+          if (!profile.emailVerified) {
+            showMessage(
+              "Your email is not verified. Please check your inbox to verify.",
+              "info"
+            );
+          }
+        }
+
+        // Load all resources
+        loadFinances();
+        loadTimesheets();
+        loadMeetings();
+        loadRoster();
+      });
+    </script>
+  </body>
+</html>

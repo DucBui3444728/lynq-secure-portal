@@ -1,0 +1,7 @@
+1. Add User
+
+{
+  "username": "newuser5",
+  "email": "newuser5@demo.com",
+  "userGroup": "SECRET"
+}

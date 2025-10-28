@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Verify Account - Demo App</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="container">
+      <div class="form-container">
+        <div class="form-header">
+          <h1>Verify Your Account</h1>
+          <p>Enter the verification code sent to your email</p>
+        </div>
+
+        <form id="verifyForm">
+          <div class="form-group">
+            <label for="username">Username</label>
+            <input
+              type="text"
+              id="username"
+              name="username"
+              required
+              placeholder="Enter your username"
+              readonly
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="verifyCode">Verification Code</label>
+            <input
+              type="text"
+              id="verifyCode"
+              name="verifyCode"
+              required
+              placeholder="Enter verification code"
+              maxlength="6"
+            />
+            <small>Please check your email for the verification code</small>
+          </div>
+
+          <button type="submit" class="btn btn-primary">Verify Account</button>
+
+          <div class="form-footer">
+            <p>
+              Didn't receive code?
+              <a href="#" id="resendLink">Resend verification code</a>
+            </p>
+            <p><a href="index.html">Back to Login</a></p>
+          </div>
+        </form>
+
+        <div id="message" class="message"></div>
+      </div>
+    </div>
+
+    <script src="auth.js"></script>
+    <script>
+      // Get username from URL parameter or localStorage
+      const urlParams = new URLSearchParams(window.location.search);
+      const username =
+        urlParams.get("username") || localStorage.getItem("pendingUsername");
+
+      if (!username) {
+        showMessage("No username found. Please register first.", "error");
+        setTimeout(() => {
+          window.location.href = "register.html";
+        }, 2000);
+      } else {
+        document.getElementById("username").value = username;
+        localStorage.setItem("pendingUsername", username);
+      }
+
+      // Handle form submission
+      document
+        .getElementById("verifyForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+
+          const username = document.getElementById("username").value;
+          const verifyCode = document.getElementById("verifyCode").value;
+
+          // Validate code length
+          if (verifyCode.length !== 6) {
+            showMessage("Verification code must be 6 characters!", "error");
+            return;
+          }
+
+          try {
+            await verifyAccount(username, verifyCode);
+          } catch (error) {
+            console.error("Verify error:", error);
+          }
+        });
+
+      // Handle resend verification code
+      document.getElementById("resendLink").addEventListener("click", (e) => {
+        e.preventDefault();
+        showMessage("Resend functionality coming soon...", "info");
+        // TODO: Implement resend verification code API
+      });
+    </script>
+  </body>
+</html>

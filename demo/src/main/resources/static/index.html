@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login - Demo App</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="container">
+      <div class="form-container">
+        <div class="form-header">
+          <h1>Login</h1>
+          <p>Welcome back!</p>
+        </div>
+
+        <form id="loginForm">
+          <div class="form-group">
+            <label for="username">Username</label>
+            <input
+              type="text"
+              id="username"
+              name="username"
+              required
+              placeholder="Enter your username"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input
+              type="password"
+              id="password"
+              name="password"
+              required
+              placeholder="Enter your password"
+            />
+          </div>
+
+          <div class="form-group checkbox-group">
+            <label>
+              <input type="checkbox" id="rememberMe" />
+              <span>Remember me</span>
+            </label>
+          </div>
+
+          <button style="width: 100%" type="submit" class="btn btn-primary">
+            Login
+          </button>
+
+          <div class="form-footer">
+            <p>
+              Don't have an account? <a href="register.html">Sign up now</a>
+            </p>
+          </div>
+        </form>
+
+        <div id="message" class="message"></div>
+      </div>
+    </div>
+
+    <script src="auth.js"></script>
+    <script>
+      document
+        .getElementById("loginForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+
+          const username = document.getElementById("username").value;
+          const password = document.getElementById("password").value;
+          const rememberMe = document.getElementById("rememberMe").checked;
+
+          try {
+            await login(username, password, rememberMe);
+          } catch (error) {
+            console.error("Login error:", error);
+          }
+        });
+    </script>
+  </body>
+</html>
